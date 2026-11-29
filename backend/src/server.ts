@@ -6,12 +6,14 @@ import cors from 'cors';
 import empanadaRoutes from './routes/empanada.routes';
 import extraRoutes from './routes/extra.routes';
 import boissonRoutes from './routes/boisson.routes'
+import sauceRoutes from './routes/sauce.routes'
 import formuleRoutes from './routes/formule.routes';
 import commandeRoutes from './routes/commande.routes'
 import authRoutes from './routes/auth.routes';
 import codePromoRoutes from './routes/codePromo.routes'
 import rapportRoutes from './routes/rapport.routes';
 import contactRoutes from './routes/contact.routes'
+import newsletterRoutes from './routes/newsletter.routes'
 
 import cookieParser from 'cookie-parser';
 import { stripeWebhookHandler } from './controllers/stripe.controller';
@@ -44,6 +46,8 @@ app.use('/api/empanadas', empanadaRoutes);
 app.use('/api/extras', extraRoutes);
 // Utilise les routes des boissons
 app.use('/api/boissons', boissonRoutes);
+// Utilise les routes des boissons
+app.use('/api/sauces', sauceRoutes);
 // Utilise les routes de formule
 app.use('/api/formules', formuleRoutes);
 // Utilise les routes de commandes
@@ -54,6 +58,8 @@ app.use('/api/codes-promo', codePromoRoutes);
 app.use('/api/rapports', rapportRoutes);
 
 app.use('/api/contact', contactRoutes)
+
+app.use('/api/newsletter', newsletterRoutes);
 
 // Utilise l'authentification et la gestion des utilisateurs
 app.use('/api/auth', authRoutes);

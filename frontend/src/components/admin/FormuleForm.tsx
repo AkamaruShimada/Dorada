@@ -1,7 +1,7 @@
 // frontend/src/components/admin/FormuleForm.tsx
 
 import { useRef, useState } from 'react';
-import type { Formule } from '../../types/admin.types';
+import type { Formule, TypeFormule } from '../../types/admin.types';
 
 interface FormuleFormProps {
   initialData: Formule | null; // null = mode création
@@ -17,10 +17,12 @@ type ImageEtat =
 function FormuleForm({ initialData, onSave, onCancel }: FormuleFormProps) {
   const [nom, setNom] = useState(initialData?.nom ?? '');
   const [description, setDescription] = useState(initialData?.description ?? '');
+  const [type, setType] = useState<TypeFormule>(initialData?.type ?? 'FORMULE');
   const [prixTtc, setPrixTtc] = useState(initialData?.prixTtc ?? 0);
   const [nombreEmpanadas, setNombreEmpanadas] = useState(initialData?.nombreEmpanadas ?? 1,);
   const [nombreExtras, setNombreExtras] = useState(initialData?.nombreExtras ?? 0);
   const [nombreBoissons, setNombreBoissons] = useState(initialData?.nombreBoissons ?? 0);
+  const [nombreSauces, setNombreSauces] = useState(initialData?.nombreSauces ?? 0)
   const [actif, setActif] = useState(initialData?.actif ?? true);
 
   const [imageEtat, setImageEtat] = useState<ImageEtat>({ type: 'inchangee' });
@@ -52,10 +54,12 @@ function FormuleForm({ initialData, onSave, onCancel }: FormuleFormProps) {
     const formData = new FormData();
     formData.append('nom', nom);
     formData.append('description', description);
+    formData.append('type', type)
     formData.append('prixTtc', prixTtc.toFixed(2));
     formData.append('nombreEmpanadas', nombreEmpanadas.toString());
     formData.append('nombreExtras', nombreExtras.toString());
     formData.append('nombreBoissons', nombreBoissons.toString());
+    formData.append('nombreSauces', nombreSauces.toString());
     formData.append('actif', actif.toString());
 
     switch (imageEtat.type) {
@@ -126,7 +130,27 @@ function FormuleForm({ initialData, onSave, onCancel }: FormuleFormProps) {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label
+              htmlFor="formule-type"
+              className="mb-1.5 block text-sm font-semibold"
+            >
+              Type
+            </label>
+            <select
+              id="formule-type"
+              value={type}
+              onChange={(event) =>
+                setType(event.target.value as TypeFormule)
+              }
+              className="w-full rounded-lg border border-primary/20 bg-surface px-3 py-2.5 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+            >
+              <option value="FORMULE">Formule</option>
+              <option value="BOX">Box</option>
+            </select>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2">
             <div>
               <label
                 htmlFor="formule-nb-empanadas"
@@ -181,7 +205,7 @@ function FormuleForm({ initialData, onSave, onCancel }: FormuleFormProps) {
                 Nombre de boissons
               </label>
               <input
-                id="formule-nb-extras"
+                id="formule-nb-boissons"
                 type="number"
                 min="0"
                 step="1"
@@ -198,19 +222,19 @@ function FormuleForm({ initialData, onSave, onCancel }: FormuleFormProps) {
 
             <div>
               <label
-                htmlFor="formule-prix-ht"
+                htmlFor="formule-nb-sauces"
                 className="mb-1.5 block text-sm font-semibold"
               >
-                Prix TTC (€)
+                Nombre de sauces
               </label>
               <input
-                id="formule-prix-ht"
+                id="formule-nb-sauces"
                 type="number"
-                step="0.01"
                 min="0"
-                value={prixTtc}
-                onChange={(event) => 
-                  setPrixTtc(
+                step="1"
+                value={nombreSauces}
+                onChange={(event) =>
+                  setNombreSauces(
                     event.target.value === '' ? 0 : Number(event.target.value),
                   )
                 }
@@ -218,6 +242,30 @@ function FormuleForm({ initialData, onSave, onCancel }: FormuleFormProps) {
                 className="w-full rounded-lg border border-primary/20 bg-surface px-3 py-2.5 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
+
+          </div>
+            
+          <div>
+            <label
+              htmlFor="formule-prix-ht"
+              className="mb-1.5 block text-sm font-semibold"
+            >
+              Prix TTC (€)
+            </label>
+            <input
+              id="formule-prix-ht"
+              type="number"
+              step="0.01"
+              min="0"
+              value={prixTtc}
+              onChange={(event) => 
+                setPrixTtc(
+                  event.target.value === '' ? 0 : Number(event.target.value),
+                )
+              }
+              required
+              className="w-full rounded-lg border border-primary/20 bg-surface px-3 py-2.5 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
           </div>
 
           <div>

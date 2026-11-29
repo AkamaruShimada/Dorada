@@ -31,6 +31,7 @@ function AdminLayout() {
                 <NavLink to="/admin/empanadas">Empanadas</NavLink>
                 <NavLink to="/admin/extras">Extras</NavLink>
                 <NavLink to="/admin/boissons">Boissons</NavLink>
+                <NavLink to="/admin/sauces">Sauces</NavLink>
                 <NavLink to="/admin/formules">Formules</NavLink>
                 <NavLink to="/admin/commandes">Commandes</NavLink>
                 <NavLink to="/admin/codes-promo">Codes Promo</NavLink>
@@ -64,8 +65,10 @@ function AdminLayout() {
                 <NavLink to="/admin/empanadas">Empanadas</NavLink>
                 <NavLink to="/admin/extras">Extras</NavLink>
                 <NavLink to="/admin/boissons">Boissons</NavLink>
+                <NavLink to="/admin/sauces">Sauces</NavLink>
                 <NavLink to="/admin/formules">Formules</NavLink>
                 <NavLink to="/admin/commandes">Commandes</NavLink>
+                <NavLink to="/admin/codes-promo">Codes Promo</NavLink>
             <button
                 onClick={logout}
                 className="bg-secondary text-primary font-semibold px-5 py-2 rounded-md text-center"

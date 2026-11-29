@@ -8,6 +8,7 @@ export interface CheckoutFormule {
   empanadasChoisies : number[];
   extrasChoisies : number[];
   boissonsChoisies: number[];
+  saucesChoisies: number[];
 }
 
 export interface CheckoutPayload {
@@ -21,6 +22,7 @@ export interface CheckoutPayload {
   empanadas: { empanadaId: number; quantite: number }[];
   extras: { extraId: number; quantite: number }[];
   boissons: { boissonId: number; quantite: number }[];
+  sauces: { sauceId: number; quantite: number}[];
   formules: CheckoutFormule[];
 }
 

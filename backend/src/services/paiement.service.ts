@@ -5,6 +5,7 @@ import { stripe } from '../config/stripe';
 import prisma from '../prisma/client';
 import { envoyerConfirmationCommande } from './email.service';
 import { calculerTtcUnitaire } from '../utils/pricing';
+import { regrouperNoms } from '../utils/regrouper';
 
 export const traiterPaiementReussi = async (
   eventId: string,
@@ -23,7 +24,7 @@ export const traiterPaiementReussi = async (
       where: commandeId
         ? { OR: [{ stripeSessionId: session.id }, { id: commandeId }] }
         : { stripeSessionId: session.id },
-      include: { empanadas: true, extras: true, boissons: true },
+      include: { empanadas: true, extras: true, boissons: true, sauces: true },
     });
 
     if (!commande) {
@@ -59,6 +60,13 @@ export const traiterPaiementReussi = async (
         data: { stock: {decrement: l.quantite}}
       })
     }
+    
+    for (const l of commande.sauces) {
+      await tx.sauce.updateMany({
+        where: {id: l.sauceId, stock: { gte: l.quantite}},
+        data: { stock: {decrement: l.quantite}}
+      })
+    }
 
     if (commande.codePromoId) {
       await tx.codePromo.update({
@@ -89,12 +97,14 @@ export const traiterPaiementReussi = async (
         empanadas: { include: { empanada: true } },
         extras: { include: { extra: true } },
         boissons: { include: { boisson: true } },
+        sauces: { include: {sauce:true} },
         formules: {
           include: {
             formule: true,
             empanadasChoisies: { include: { empanada: true } },
             extrasChoisies: { include: { extra: true } },
             boissonsChoisies: { include: { boisson: true } },
+            saucesChoisies: { include: { sauce: true } },
           },
         },
       },
@@ -132,18 +142,28 @@ export const traiterPaiementReussi = async (
         details: [] as string[],
       }))
 
-    const lignesFormules = commandeValidee.formules.map((f) => ({
-      nom: f.formule.nom,
-      quantite: f.quantite,
-      prixUnitaire: Number(f.prixUnitaireTtc),
-      details: [
-        ...f.empanadasChoisies.map((e) => e.empanada.nom),
-        ...f.extrasChoisies.map((e) => e.extra.nom),
-        ...f.boissonsChoisies.map((e) => e.boisson.nom),
-      ],
-    }));
+    const lignesSauces = commandeValidee.sauces
+      .filter((l) => l.commandeFormuleId === null)
+      .map((l) => ({
+        nom: l.sauce.nom,
+        quantite: l.quantite,
+        prixUnitaire: Number(calculerTtcUnitaire(l.prixUnitaireHt, l.sauce.tauxTva)),
+        details: [] as string[],
+      }))
 
-    const lignes = [...lignesFormules, ...lignesEmpanadas, ...lignesExtras, ...lignesBoissons];
+    const lignesFormules = commandeValidee.formules.map((f) => ({
+        nom: f.formule.nom,
+        quantite: f.quantite,
+        prixUnitaire: Number(f.prixUnitaireTtc),
+        details: [
+          ...regrouperNoms(f.empanadasChoisies.map((e) => e.empanada.nom)),
+          ...regrouperNoms(f.extrasChoisies.map((e) => e.extra.nom)),
+          ...regrouperNoms(f.boissonsChoisies.map((e) => e.boisson.nom)),
+          ...regrouperNoms(f.saucesChoisies.map((e) => e.sauce.nom)),
+        ],
+      }));
+
+    const lignes = [...lignesFormules, ...lignesEmpanadas, ...lignesExtras, ...lignesBoissons, ...lignesSauces];
 
     envoyerConfirmationCommande(commandeValidee.clientEmail, {
       reference: commandeValidee.reference,

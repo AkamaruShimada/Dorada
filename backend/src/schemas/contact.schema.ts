@@ -6,8 +6,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const SUJETS_CONTACT = [
   'commande',
-  'remboursement',
-  'allergies',
+  'traiteur',
   'autre',
 ] as const;
 

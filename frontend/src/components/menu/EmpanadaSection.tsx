@@ -1,3 +1,5 @@
+//frontend/src/components/menu/EmpanadaSection.tsx
+
 import type { Empanada, TypeEmpanada } from '../../types/admin.types';
 import { calculerTtc } from '../../utils/pricing';
 import { stockRestant, type Reservations } from '../../utils/stock';

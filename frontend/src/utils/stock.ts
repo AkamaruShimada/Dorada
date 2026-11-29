@@ -2,7 +2,7 @@
 import type { CartItem } from '../types/cart.types';
 import { isFormule } from '../types/cart.types';
 
-export type Categorie = 'empanadas' | 'extras' | 'boissons';
+export type Categorie = 'empanadas' | 'extras' | 'boissons' | 'sauces';
 
 export type Reservations = Record<Categorie, Map<number, number>>;
 
@@ -14,6 +14,7 @@ export function reservationsPanier(items: CartItem[]): Reservations {
     empanadas: new Map(),
     extras: new Map(),
     boissons: new Map(),
+    sauces: new Map()
   };
 
   const ajouter = (cat: Categorie, id: number, qte: number) =>
@@ -25,11 +26,13 @@ export function reservationsPanier(items: CartItem[]): Reservations {
       for (const e of item.empanadasChoisies) ajouter('empanadas', e.id, item.quantite);
       for (const x of item.extrasChoisis) ajouter('extras', x.id, item.quantite);
       for (const b of item.boissonsChoisies) ajouter('boissons', b.id, item.quantite);
+      for (const s of item.saucesChoisies) ajouter('sauces', s.id, item.quantite);
     } else {
       const cat: Categorie | null =
         item.kind === 'empanada' ? 'empanadas'
         : item.kind === 'extra' ? 'extras'
         : item.kind === 'boisson' ? 'boissons'
+        : item.kind === 'sauce' ? 'sauces'
         : null;
       if (cat) ajouter(cat, item.id, item.quantite);
     }

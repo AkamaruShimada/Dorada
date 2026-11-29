@@ -8,9 +8,9 @@ function CGVPage() {
     <LegalLayout titre="Conditions générales de vente" dateMiseAJour={LEGAL.dateMiseAJour}>
       <LegalSection titre="1. Champ d'application">
         <p>
-          Les présentes conditions s'appliquent à toutes les commandes passées sur le site{' '}
-          {LEGAL.nomSite} par des consommateurs. Elles sont acceptées avant toute validation
-          de commande.
+          Les présentes conditions s'appliquent à toutes les commandes passées sur le site {LEGAL.nomSite},
+          par des consommateurs (retrait en boutique) comme par des clients professionnels (retrait ou
+          livraison). Elles sont acceptées avant toute validation de commande.
         </p>
       </LegalSection>
 
@@ -27,8 +27,9 @@ function CGVPage() {
 
       <LegalSection titre="3. Prix">
         <p>
-          Les prix sont exprimés en euros, toutes taxes comprises (TVA incluse). Les frais
-          éventuels de livraison ou de retrait sont précisés avant la validation.
+          Les prix sont exprimés en euros, toutes taxes comprises (TVA incluse). Le retrait en boutique
+          est gratuit. Les éventuels frais de livraison, réservée aux professionnels, sont précisés avant
+          la validation de la commande.
         </p>
         <p>L'éditeur se réserve le droit de modifier ses prix à tout moment. Le prix applicable est celui affiché lors de la commande.</p>
       </LegalSection>
@@ -56,9 +57,22 @@ function CGVPage() {
 
       <LegalSection titre="6. Retrait des commandes">
         <p>
-          Les commandes sont à retirer à l'adresse indiquée, au créneau choisi. Le client doit
-          se présenter avec son numéro de commande. Une commande non retirée dans les délais
-          pourra être annulée.
+          Les commandes peuvent être retirées dans notre boutique à La Farlède, à l'adresse indiquée
+          lors de la commande et au créneau choisi.
+        </p>
+
+        <h3>Livraison (réservée aux professionnels)</h3>
+        <p>
+          Notre service de livraison est exclusivement réservé aux entreprises privées et publiques
+          (associations et clubs, si tu les maintiens). Il est proposé pour la livraison du midi aux
+          salariés, sur nos jours d'ouverture. Le montant minimum de commande pour bénéficier de la
+          livraison est de 60 € TTC. La livraison n'est pas proposée aux particuliers.
+        </p>
+        <p>
+          Le client professionnel s'engage à fournir une adresse de livraison exacte et à être joignable
+          ou représenté au moment de la livraison. En cas d'absence ou d'adresse erronée, l'éditeur
+          pourra facturer une nouvelle livraison ou annuler la commande sans remboursement des produits
+          périssables déjà préparés.
         </p>
       </LegalSection>
 
@@ -82,6 +96,10 @@ function CGVPage() {
         </p>
         <p>
           Le remboursement est effectué sur le moyen de paiement utilisé lors de la commande.
+        </p>
+        <p>
+          Les clients professionnels ne bénéficient pas des dispositions du Code de la consommation
+          relatives à la médiation et aux droits du consommateur, sauf disposition légale contraire.
         </p>
       </LegalSection>
 
@@ -109,8 +127,8 @@ function CGVPage() {
 
       <LegalSection titre="12. Médiation et litiges">
         <p>
-          En cas de litige, le client peut contacter l'éditeur en priorité. Conformément au
-          Code de la consommation, il peut également recourir gratuitement à un médiateur de la
+          En cas de litige, le client peut contacter l'éditeur en priorité. Le client consommateur peut
+          également recourir gratuitement à un médiateur de la consommation, conformément au Code de la
           consommation.
         </p>
         <p>

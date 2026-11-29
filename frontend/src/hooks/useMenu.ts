@@ -2,13 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { getEmpanadas } from '../services/empanada.service';
 import { getExtras } from '../services/extra.service';
 import { getBoissons } from '../services/boisson.services';
+import { getSauces } from '../services/sauce.service'
 import { getFormules } from '../services/formule.service';
-import type { Empanada, Extra, Boisson, Formule } from '../types/admin.types';
+import type { Empanada, Extra, Boisson, Sauce, Formule } from '../types/admin.types';
 
 export interface Catalogue {
   empanadas: Empanada[];
   extras: Extra[];
-  boissons: Boisson[]
+  boissons: Boisson[];
+  sauces: Sauce[];
   formules: Formule[];
 }
 
@@ -21,13 +23,14 @@ export function useMenu() {
     setIsLoading(true);
     setError(null);
     try {
-      const [empanadas, extras, boissons, formules] = await Promise.all([
+      const [empanadas, extras, boissons, sauces, formules] = await Promise.all([
         getEmpanadas(),
         getExtras(),
         getBoissons(),
+        getSauces(),
         getFormules(),
       ]);
-      setCatalogue({ empanadas, extras, boissons, formules });
+      setCatalogue({ empanadas, extras, boissons, sauces, formules });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur inconnue');
     } finally {

@@ -4,6 +4,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { RedirectIfAuthenticated } from './components/auth/RedirectIfAuthenticated.tsx';
 import { ProtectedRoute } from './components/auth/ProtectedRoute.tsx';
 
+import ScrollToTop from './components/layout/ScrollToTop';
+
 import HomePage from './pages/HomePage.tsx';
 import LoginPage from './pages/LoginPage.tsx';
 import MenuPage from './pages/MenuPage.tsx';
@@ -25,10 +27,12 @@ import AdminBoissons from './pages/admin/AdminBoisson.tsx';
 import AdminFormules from './pages/admin/AdminFormules';
 import AdminCommandes from './pages/admin/AdminCommandes';
 import AdminCodesPromo from './pages/admin/AdminCodePromo.tsx';
+import AdminSauces from './pages/admin/AdminSauces.tsx';
 
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop/>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path='/menu' element={<MenuPage/>} />
@@ -59,6 +63,7 @@ function App() {
           <Route path="empanadas" element={<AdminEmpanadas />} />
           <Route path="extras" element={<AdminExtras />} />
           <Route path="boissons" element={<AdminBoissons />} />
+          <Route path="sauces" element={<AdminSauces/>} />
           <Route path="formules" element={<AdminFormules />} />
           <Route path="commandes" element={<AdminCommandes />} />
           <Route path="codes-promo" element={<AdminCodesPromo />} />

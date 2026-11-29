@@ -84,6 +84,7 @@ export async function genererRapport(periode: Periode, type: TypeRapport): Promi
       empanadas: { include: { empanada: true } },
       extras: { include: { extra: true } },
       boissons: { include: { boisson: true } },
+      sauces: { include: {sauce: true} },
       formules: { include: { formule: true } },
     },
   });
@@ -139,6 +140,19 @@ export async function genererRapport(periode: Periode, type: TypeRapport): Promi
         signe,
       }));
     }
+    
+    for (const l of cmd.sauces.filter((x) => x.commandeFormuleId === null)) {
+      lignesUnite.push(construireLigne({
+        produit: l.sauce.nom,
+        quantite: l.quantite,
+        totalHt: n(l.totalHt),
+        totalTva: n(l.totalTva),
+        totalTtc: n(l.totalTtc),
+        tauxTva: n(l.tauxTva),
+        moyenPaiement,
+        signe,
+      }));
+    }
 
     // Ventes de formules : une ligne par CommandeFormule
     for (const f of cmd.formules) {
@@ -164,6 +178,15 @@ export async function genererRapport(periode: Periode, type: TypeRapport): Promi
             })),
             ...cmd.boissons.filter((x) => x.commandeFormuleId === f.id).map((x) => ({
             produit: x.boisson.nom,
+            quantite: x.quantite,
+            tauxTva: n(x.tauxTva),
+            totalHt: n(x.totalHt),
+            montantTva: n(x.totalTva),
+            totalTtc: n(x.totalTtc),
+            supplementTtc: n(x.supplementTtc),
+            })),
+            ...cmd.sauces.filter((x) => x.commandeFormuleId === f.id).map((x) => ({
+            produit: x.sauce.nom,
             quantite: x.quantite,
             tauxTva: n(x.tauxTva),
             totalHt: n(x.totalHt),

@@ -1,7 +1,7 @@
 // frontend/src/components/layout/Footer.tsx
 
 import { Link } from 'react-router-dom';
-
+import NewsletterForm from '../newsletter/NewsletterForm';
 
 const navigation = [
   { label: "Accueil", href: "/" },
@@ -26,6 +26,19 @@ export default function Footer() {
         aria-hidden
         className="absolute inset-0 -z-10 opacity-[0.04] bg-[repeating-linear-gradient(45deg,#b8892e_0_1px,transparent_1px_24px)]"
       />
+
+      {/* Newsletter */}
+      <div className="border-b border-white/10">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-6 px-6 py-10 md:grid-cols-2">
+          <div className="text-center md:text-left">
+            <p className="font-serif text-xl text-white">Restez informés</p>
+            <p className="mt-1 text-sm text-white/60">
+              Nouveautés, plats du moment et offres : recevez les actualités des Farcis.
+            </p>
+          </div>
+          <NewsletterForm source="footer" />
+        </div>
+      </div>
 
       <div className="mx-auto grid max-w-[1200px] gap-12 px-6 py-16 md:grid-cols-3">
         {/* Marque */}

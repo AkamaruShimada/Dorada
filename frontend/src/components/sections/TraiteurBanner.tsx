@@ -21,7 +21,7 @@ export default function TraiteurBanner({
         <div className="px-6 py-12 text-center md:px-12 md:text-left">
           <p className="mb-3 text-xs uppercase tracking-[.3em] text-secondary">Pour vos beaux moments</p>
           <h2 className="font-serif text-3xl font-semibold uppercase tracking-[.06em] text-secondary sm:text-4xl">Traiteur &amp; événements</h2>
-          <p className="mx-auto mt-4 max-w-xl leading-7 text-cream/80 md:mx-0">Anniversaire, réunion, apéritif, réception ou repas d'entreprise : nous préparons vos empanadas sur commande.</p>
+          <p className="mx-auto mt-4 max-w-xl leading-7 text-cream/80 md:mx-0">Anniversaire, réunion, apéritif, réception ou repas d'entreprise : nous préparons vos empanadas et nous nous occupons de votre événement avec un service traiteur disponible 7J/7 dans le Var et les départements voisins</p>
           <Link to={contactHref} className="mt-7 inline-flex items-center gap-3 bg-secondary px-6 py-3 text-sm font-bold uppercase tracking-widest text-primary transition hover:-translate-y-0.5 hover:bg-cream">{contactLabel}<span aria-hidden>↗</span></Link>
         </div>
         <div className="relative h-56 overflow-hidden md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[43%]">

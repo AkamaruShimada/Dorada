@@ -16,7 +16,7 @@ function ConfidentialitePage() {
       <LegalSection titre="2. Données collectées">
         <ul className="list-disc space-y-1 pl-6">
           <li><strong>Formulaire de contact :</strong> nom, adresse email, message.</li>
-          <li><strong>Commandes :</strong> nom, email, téléphone, adresse de retrait, historique de commande.</li>
+          <li><strong>Commandes :</strong> nom, email, téléphone, adresse de retrait ou de livraison, nom de l'entreprise (pour les clients professionnels), historique de commande.</li>
           <li><strong>Compte administrateur :</strong> identifiants et informations de profil.</li>
           <li><strong>Paiement :</strong> les données bancaires sont traitées directement par notre prestataire Stripe. Nous ne stockons aucun numéro de carte.</li>
           <li><strong>Données techniques :</strong> adresse IP, navigateur, cookies strictement nécessaires au fonctionnement du site.</li>

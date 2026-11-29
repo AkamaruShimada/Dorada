@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo } from 'react';
 import { useCart, getLigneId } from '../contexts/CartContext';
-import type { Boisson, Empanada, Extra, Formule } from '../types/admin.types';
+import type { Boisson, Empanada, Extra, Sauce, Formule } from '../types/admin.types';
 import { ligneValide } from '../utils/disponibilite';
 
 interface Catalogue {
   empanadas: Empanada[];
   extras: Extra[];
   boissons: Boisson[];
+  sauces: Sauce[];
   formules: Formule[];
 }
 
@@ -31,6 +32,10 @@ function useCleanCart(catalogue: Catalogue | null) {
     () => new Map((catalogue?.boissons ?? []).map((p) => [p.id, p])),
     [catalogue],
   );
+  const saucesParId = useMemo(
+    () => new Map((catalogue?.sauces ?? []).map((p) => [p.id,p])),
+    [catalogue],
+  )
   const formulesIds = useMemo(
     () => new Set((catalogue?.formules ?? []).filter((f) => f.actif).map((f) => f.id)),
     [catalogue],
@@ -40,11 +45,11 @@ function useCleanCart(catalogue: Catalogue | null) {
     if (!catalogue) return;
 
     for (const item of items) {
-      if (!ligneValide(item, empanadasParId, extrasParId, boissonsParId, formulesIds)) {
+      if (!ligneValide(item, empanadasParId, extrasParId, boissonsParId, saucesParId, formulesIds)) {
         remove(getLigneId(item));
       }
     }
-  }, [catalogue, items, empanadasParId, extrasParId, boissonsParId, formulesIds, remove]);
+  }, [catalogue, items, empanadasParId, extrasParId, boissonsParId, saucesParId, formulesIds, remove]);
 }
 
 export default useCleanCart

@@ -111,6 +111,7 @@ function AdminFormules() {
                 <thead className="bg-primary text-surface">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-semibold">Nom</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Type</th>
                     <th scope="col" className="px-4 py-3 text-center font-semibold">
                       Empanadas
                     </th>
@@ -119,6 +120,9 @@ function AdminFormules() {
                     </th>
                     <th scope="col" className="px-4 py-3 text-center font-semibold">
                       Boissons
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-center font-semibold">
+                      Sauces
                     </th>
                     <th scope="col" className="px-4 py-3 text-right font-semibold">
                       Prix TTC
@@ -144,6 +148,7 @@ function AdminFormules() {
                       }`}
                     >
                       <td className="px-4 py-3 font-medium">{formule.nom}</td>
+                      <td className="px-4 py-3 font-medium">{formule.type}</td>
                       <td className="px-4 py-3 text-center tabular-nums">
                         {formule.nombreEmpanadas}
                       </td>
@@ -152,6 +157,9 @@ function AdminFormules() {
                       </td>
                       <td className="px-4 py-3 text-center tabular-nums">
                         {formule.nombreBoissons}
+                      </td>
+                      <td className="px-4 py-3 text-center tabular-nums">
+                        {formule.nombreSauces}
                       </td>
                       <td className="px-4 py-3 text-right font-medium tabular-nums">
                         {formatPrix(formule.prixTtc)}

@@ -5,6 +5,7 @@ import Footer from "../components/layout/Footer"
 import Hero from "../components/sections/Hero"
 import HistoireSection from "../components/sections/HistoireSection"
 import SliderEmpanada from "../components/sections/SliderEmpanada"
+import LivraisonBanner from "../components/sections/LivraisonBanner"
 import TraiteurBanner from "../components/sections/TraiteurBanner"
 import Reassurance from "../components/sections/Reassurance"
 
@@ -32,13 +33,14 @@ function HomePage() {
         imageAlt="Maxime préparant des empanadas"
         titre={["De l'Argentine", 'à La Farlède']}
         paragraphes={[
-          "Je m'appelle Maxime. Après avoir passé deux ans de ma vie en Argentine, c'est là-bas que j'ai découvert l'art de cuisiner des empanadas.",
+          "Après avoir passé deux ans de ma vie en Argentine, c'est là-bas que j'ai découvert l'art de cuisiner des empanadas.",
           "De retour en France, j'ai eu envie de partager cette passion avec les habitants de La Farlède et des environs.",
           'Toutes nos empanadas sont faites maison chaque jour, avec des ingrédients sélectionnés avec soin et des recettes authentiques.',
         ]}
         signature="Maxime"
       />
         <SliderEmpanada/>
+        <LivraisonBanner variant="entreprise"/>
         <TraiteurBanner/>
         <Reassurance/>
         <Footer/>

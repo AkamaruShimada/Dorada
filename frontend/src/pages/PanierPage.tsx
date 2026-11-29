@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart, getLigneId } from '../contexts/CartContext';
 import { createCommande } from '../services/menu.service';
@@ -6,7 +6,7 @@ import { verifierCodePromo } from '../services/codePromo.service';
 import type { ModeRecuperation } from '../types/admin.types';
 import type { CartItem } from '../types/cart.types';
 import { calculerTtc, totalLigne, totalPanierTtc, formatPrix } from '../utils/pricing';
-import { DELAI_MINIMUM_MINUTES } from '../utils/commande.config';
+import { DELAI_MINIMUM_MINUTES, LIVRAISON_MINIMUM_TTC } from '../utils/commande.config';
 import {
   getCreneauxPourJour,
   getJoursDisponibles,
@@ -16,6 +16,22 @@ import {
 import { isProduit, isFormule, type ProduitCartItem } from '../types/cart.types';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
+
+type ChoixFormule = {
+  id: number;
+  nom: string;
+  supplementFormuleTtc: number;
+};
+
+const grouperChoix = (choix: readonly ChoixFormule[]) => {
+  const m = new Map<number, ChoixFormule & { quantite: number }>();
+  choix.forEach((p) => {
+    const g = m.get(p.id);
+    if (g) g.quantite += 1;
+    else m.set(p.id, { ...p, quantite: 1 });
+  });
+  return Array.from(m.values());
+};
 
 const inputClass =
   'w-full rounded-lg border border-primary/20 bg-surface px-3 py-2.5 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20';
@@ -78,6 +94,15 @@ function PanierPage() {
     : 0;
   const totalApresRemise = totalAvecSupplements - remiseEstimee;
 
+  const livraisonAutorisee = totalApresRemise >= LIVRAISON_MINIMUM_TTC;
+  const montantManquant = LIVRAISON_MINIMUM_TTC - totalApresRemise;
+
+  useEffect(() => {
+    if (!livraisonAutorisee && mode === 'LIVRAISON') {
+      setMode('RETRAIT');
+    }
+  }, [livraisonAutorisee, mode]);
+
   function handleJourChange(key: string) {
     setJourChoisi(key);
     setCreneauChoisi(''); // le créneau précédent n'est plus valable
@@ -97,6 +122,14 @@ function PanierPage() {
     if (new Date(creneauChoisi).getTime() < minimum) {
       setError('Ce créneau n’est plus disponible, merci d’en choisir un autre.');
       setCreneauChoisi('');
+      return;
+    }
+
+    if (mode === 'LIVRAISON' && !livraisonAutorisee) {
+      setError(
+        `La livraison est disponible à partir de ${formatPrix(LIVRAISON_MINIMUM_TTC)} d'achat.`,
+      );
+      setMode('RETRAIT');
       return;
     }
 
@@ -124,6 +157,10 @@ function PanierPage() {
         boissons: items
           .filter((i): i is ProduitCartItem => isProduit(i) && i.kind === 'boisson')
           .map((i) => ({ boissonId: i.id, quantite: i.quantite })),
+        
+        sauces: items
+          .filter((i): i is ProduitCartItem => isProduit(i) && i.kind === 'sauce')
+          .map((i) => ({ sauceId: i.id, quantite: i.quantite})),
 
         formules: items.
           filter(isFormule)
@@ -133,6 +170,7 @@ function PanierPage() {
             empanadasChoisies: i.empanadasChoisies.map((e) => e.id),
             extrasChoisies: i.extrasChoisis.map((e) => e.id),
             boissonsChoisies: i.boissonsChoisies.map((b) => b.id),
+            saucesChoisies: i.saucesChoisies.map((s) => s.id),
           })),
       });
 
@@ -201,20 +239,44 @@ function PanierPage() {
                     {item.kind === 'formule' && (
                       <div className="mt-2 text-sm opacity-75">
                         {item.empanadasChoisies.length > 0 && (
-                          <p>
-                            Empanadas :{' '}
-                            {item.empanadasChoisies.map((p) => p.nom + (p.supplementFormuleTtc ? ` (+${p.supplementFormuleTtc.toFixed(2)} €)` : '')).join(', ')}
-                          </p>
+                          <div>
+                            <p className="font-semibold">Empanadas</p>
+                            <ul>
+                              {grouperChoix(item.empanadasChoisies).map((p) => (
+                                <li key={p.id}>{p.nom} ×{p.quantite}</li>
+                              ))}
+                            </ul>
+                          </div>
                         )}
                         {item.extrasChoisis.length > 0 && (
-                          <p>
-                            Extras : {item.extrasChoisis.map((p) => p.nom + (p.supplementFormuleTtc ? ` (+${p.supplementFormuleTtc.toFixed(2)} €)` : '')).join(', ')}
-                          </p>
+                          <div>
+                            <p className="font-semibold">Extras</p>
+                            <ul>
+                              {grouperChoix(item.extrasChoisis).map((p) => (
+                                <li key={p.id}>{p.nom} ×{p.quantite}</li>
+                              ))}
+                            </ul>
+                          </div>
                         )}
                         {item.boissonsChoisies.length > 0 && (
-                          <p>
-                            Boissons : {item.boissonsChoisies.map((p) => p.nom + (p.supplementFormuleTtc ? ` (+${p.supplementFormuleTtc.toFixed(2)} €)` : '')).join(', ')}
-                          </p>
+                          <div>
+                            <p className="font-semibold">Boissons</p>
+                            <ul>
+                              {grouperChoix(item.boissonsChoisies).map((p) => (
+                                <li key={p.id}>{p.nom} ×{p.quantite}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                        {item.saucesChoisies.length > 0 && (
+                          <div>
+                            <p className="font-semibold">Sauces</p>
+                            <ul>
+                              {grouperChoix(item.saucesChoisies).map((p) => (
+                                <li key={p.id}>{p.nom} ×{p.quantite}</li>
+                              ))}
+                            </ul>
+                          </div>
                         )}
                       </div>
                     )}
@@ -293,7 +355,6 @@ function PanierPage() {
                       handleAppliquerPromo();
                     }
                   }}
-                  placeholder="DORADA10"
                   className="w-full rounded-lg border border-primary/20 bg-surface px-3 py-2.5 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
                 <button
@@ -323,7 +384,7 @@ function PanierPage() {
         </section>
 
         <form onSubmit={handleSubmit} className="h-fit space-y-4 rounded-xl border border-primary/10 p-5 shadow-sm">
-          <h2 className="text-xl font-bold">Tes informations</h2>
+          <h2 className="text-xl font-bold">Vos informations</h2>
 
           {error && (
             <div role="alert" className="rounded-lg border border-secondary/30 bg-secondary/10 px-4 py-3 text-sm">
@@ -349,13 +410,35 @@ function PanierPage() {
           <fieldset>
             <legend className="mb-1.5 text-sm font-semibold">Récupération</legend>
             <div className="flex gap-4">
-              {(['RETRAIT', 'LIVRAISON'] as const).map((m) => (
-                <label key={m} className="flex cursor-pointer items-center gap-2 text-sm">
-                  <input type="radio" name="mode" checked={mode === m} onChange={() => setMode(m)} className="accent-primary" />
-                  {m === 'RETRAIT' ? 'Retrait sur place' : 'Livraison'}
-                </label>
-              ))}
+              {(['RETRAIT', 'LIVRAISON'] as const).map((m) => {
+                const desactive = m === 'LIVRAISON' && !livraisonAutorisee;
+                return (
+                  <label
+                    key={m}
+                    className={`flex items-center gap-2 text-sm ${
+                      desactive ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="mode"
+                      checked={mode === m}
+                      disabled={desactive}
+                      onChange={() => setMode(m)}
+                      className="accent-primary"
+                    />
+                    {m === 'RETRAIT' ? 'Retrait sur place' : 'Livraison'}
+                  </label>
+                );
+              })}
             </div>
+
+            {!livraisonAutorisee && (
+              <p className="mt-2 text-xs opacity-70">
+                Livraison disponible dès {formatPrix(LIVRAISON_MINIMUM_TTC)} d'achat : il vous
+                manque {formatPrix(montantManquant)}.
+              </p>
+            )}
           </fieldset>
 
           {mode === 'LIVRAISON' && (

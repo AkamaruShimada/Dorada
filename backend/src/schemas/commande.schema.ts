@@ -26,6 +26,9 @@ export const createCommandeSchema = z
     boissons: z
       .array(z.object({ boissonId: z.number().int().positive(), quantite}))
       .default([]),
+    sauces: z
+      .array(z.object({ sauceId: z.number().int().positive(), quantite}))
+      .default([]),
     formules: z.array(
       z.object({
         formuleId: z.number().int().min(1).max(100),
@@ -33,6 +36,7 @@ export const createCommandeSchema = z
         empanadasChoisies: z.array(z.number().int().positive()),
         extrasChoisies: z.array(z.number().int().positive()),
         boissonsChoisies: z.array(z.number().int().positive()),
+        saucesChoisies: z.array(z.number().int().positive()),
       }),
     ).default([])
   })

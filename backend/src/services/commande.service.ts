@@ -30,36 +30,43 @@ export const createCommandeAndSession = async (data: CreateCommandeInput) => {
   const empIds = new Set<number>(data.empanadas.map((e) => e.empanadaId));
   const extIds = new Set<number>(data.extras.map((e) => e.extraId));
   const boisIds = new Set<number>(data.boissons.map((e) => e.boissonId));
+  const saucIds = new Set<number>(data.sauces.map((e) => e.sauceId))
   data.formules.forEach((f) => {
     f.empanadasChoisies.forEach((id) => empIds.add(id));
     f.extrasChoisies.forEach((id) => extIds.add(id));
     f.boissonsChoisies.forEach((id) => boisIds.add(id))
+    f.saucesChoisies.forEach((id) => saucIds.add(id))
   });
 
-  const [empanadas, extras, boissons, formules] = await Promise.all([
+  const [empanadas, extras, boissons, sauces, formules] = await Promise.all([
     prisma.empanada.findMany({ where: { id: { in: [...empIds] }, actif: true } }),
     prisma.extra.findMany({ where: { id: { in: [...extIds] }, actif: true } }),
     prisma.boisson.findMany({ where: { id: { in: [...boisIds] }, actif: true } }),
+    prisma.sauce.findMany({ where: { id: { in: [...saucIds] }, actif: true } }),
     prisma.formule.findMany({ where: { id: { in: data.formules.map((f) => f.formuleId) }, actif: true } }),
   ]);
   const empMap = new Map(empanadas.map((e) => [e.id, e]));
   const extMap = new Map(extras.map((e) => [e.id, e]));
   const boisMap = new Map(boissons.map((e) => [e.id, e]));
+  const saucMap = new Map(sauces.map((e) => [e.id, e]));
   const forMap = new Map(formules.map((f) => [f.id, f]));
 
   // 2. Demande de stock cumulée (unités + choix de formules x quantité de formule)
   const besoinEmp = new Map<number, number>();
   const besoinExt = new Map<number, number>();
   const besoinBois = new Map<number, number>();
+  const besoinSauc = new Map<number, number>();
   const add = (m: Map<number, number>, id: number, q: number) => m.set(id, (m.get(id) ?? 0) + q);
 
   data.empanadas.forEach((l) => add(besoinEmp, l.empanadaId, l.quantite));
   data.extras.forEach((l) => add(besoinExt, l.extraId, l.quantite));
   data.boissons.forEach((l) => add(besoinBois, l.boissonId, l.quantite));
+  data.sauces.forEach((l) => add(besoinSauc, l.sauceId, l.quantite));
   data.formules.forEach((f) => {
     f.empanadasChoisies.forEach((id) => add(besoinEmp, id, f.quantite));
     f.extrasChoisies.forEach((id) => add(besoinExt, id, f.quantite));
     f.boissonsChoisies.forEach((id) => add(besoinBois, id, f.quantite));
+    f.saucesChoisies.forEach((id) => add(besoinSauc, id, f.quantite));
   });
 
   for (const [id, q] of besoinEmp) {
@@ -75,6 +82,11 @@ export const createCommandeAndSession = async (data: CreateCommandeInput) => {
     for (const [id, q] of besoinBois) {
     const p = boisMap.get(id);
     if (!p) throw new CommandeError(`Boisson ${id} indisponible`);
+    if (p.stock < q) throw new CommandeError(`Stock insuffisant pour ${p.nom}`, 409);
+  }
+    for (const [id, q] of besoinSauc) {
+    const p = saucMap.get(id);
+    if (!p) throw new CommandeError(`Sauce ${id} indisponible`);
     if (p.stock < q) throw new CommandeError(`Stock insuffisant pour ${p.nom}`, 409);
   }
 
@@ -114,13 +126,24 @@ export const createCommandeAndSession = async (data: CreateCommandeInput) => {
       totalHt: c.totalHt.toFixed(2), totalTva: c.totalTva.toFixed(2), totalTtc: c.totalTtc.toFixed(2),
     };
   });
+  const lignesSauc = data.sauces.map((l) => {
+    const p = saucMap.get(l.sauceId)!;
+    const c = calculerLigne(dec(p.prixHt), dec(p.tauxTva), l.quantite);
+    cumul({ ht: cents(c.totalHt), tva: cents(c.totalTva), ttc: cents(c.totalTtc) });
+    return {
+      sauceId: p.id, quantite: l.quantite, nomFige: p.nom,
+      prixUnitaireHt: p.prixHt, tauxTva: p.tauxTva, supplementTtc: 0,
+      totalHt: c.totalHt.toFixed(2), totalTva: c.totalTva.toFixed(2), totalTtc: c.totalTtc.toFixed(2),
+    };
+  });
 
   const lignesFormules = data.formules.map((l) => {
     const f = forMap.get(l.formuleId);
     if (!f) throw new CommandeError(`Formule ${l.formuleId} indisponible`);
     if (l.empanadasChoisies.length !== f.nombreEmpanadas 
       || l.extrasChoisies.length !== f.nombreExtras
-      || l.boissonsChoisies.length !== f.nombreBoissons) {
+      || l.boissonsChoisies.length !== f.nombreBoissons
+      || l.saucesChoisies.length !== f.nombreSauces) {
       throw new CommandeError(`Composition invalide pour la formule ${f.nom}`);
     }
     // Chaque choix doit exister dans le catalogue actif (sinon le "!" masque une erreur)
@@ -133,11 +156,15 @@ export const createCommandeAndSession = async (data: CreateCommandeInput) => {
     for (const id of l.boissonsChoisies) {
       if (!boisMap.has(id)) throw new CommandeError(`Boisson ${id} indisponible`);
     }
+    for (const id of l.saucesChoisies) {
+      if (!saucMap.has(id)) throw new CommandeError(`Sauce ${id} indisponible`);
+    }
 
     const choix = [
       ...l.empanadasChoisies.map((id) => { const p = empMap.get(id)!; return { prixHt: dec(p.prixHt), tauxTva: dec(p.tauxTva), supplementTtc: dec(p.supplementFormuleTtc) }; }),
       ...l.extrasChoisies.map((id) => { const p = extMap.get(id)!; return { prixHt: dec(p.prixHt), tauxTva: dec(p.tauxTva), supplementTtc: dec(p.supplementFormuleTtc) }; }),
       ...l.boissonsChoisies.map((id) => { const p = boisMap.get(id)!; return { prixHt: dec(p.prixHt), tauxTva: dec(p.tauxTva), supplementTtc: dec(p.supplementFormuleTtc) }; }),
+      ...l.saucesChoisies.map((id) => { const p = saucMap.get(id)!; return { prixHt: dec(p.prixHt), tauxTva: dec(p.tauxTva), supplementTtc: dec(p.supplementFormuleTtc) }; }),
     ];
 
     const lignesUnitaires = calculerFormule(dec(f.prixTtc), choix);
@@ -153,6 +180,7 @@ export const createCommandeAndSession = async (data: CreateCommandeInput) => {
       choixEmp: l.empanadasChoisies.map((id) => empMap.get(id)!),
       choixExt: l.extrasChoisies.map((id) => extMap.get(id)!),
       choixBois: l.boissonsChoisies.map((id) => boisMap.get(id)!),
+      choixSauc: l.saucesChoisies.map((id) => saucMap.get(id)!),
     };
   });
 
@@ -164,6 +192,16 @@ export const createCommandeAndSession = async (data: CreateCommandeInput) => {
 
   const remiseTtcCents = Math.round(totalTtc * (remisePourcent / 100));
   const totalTtcFinal = totalTtc - remiseTtcCents;
+
+  // Dans le service de création de commande, une fois le total TTC calculé
+  // (après application du code promo)
+  const LIVRAISON_MINIMUM_TTC = 60;
+
+  if (data.modeRecuperation === 'LIVRAISON' && totalTtcFinal < LIVRAISON_MINIMUM_TTC) {
+    throw new CommandeError(
+      `La livraison est disponible à partir de ${LIVRAISON_MINIMUM_TTC} € d'achat.`,
+    );
+  }
 
   // HT et TVA recalculés proportionnellement pour rester cohérents avec le TTC
   const ratio = totalTtc > 0 ? totalTtcFinal / totalTtc : 1;
@@ -196,6 +234,7 @@ export const createCommandeAndSession = async (data: CreateCommandeInput) => {
         empanadas: { create: lignesEmp },
         extras: { create: lignesExt },
         boissons: { create: lignesBois },
+        sauces: { create: lignesSauc}
       },
     });
 
@@ -226,6 +265,13 @@ export const createCommandeAndSession = async (data: CreateCommandeInput) => {
       await tx.commandeBoisson.createMany({
         data: lf.choixBois.map((p) => { const x = lf.lignes[li++]; return {
           commandeId: c.id, commandeFormuleId: cf.id, boissonId: p.id, quantite: lf.input.quantite, nomFige: p.nom,
+          prixUnitaireHt: p.prixHt, tauxTva: x.tauxTva.toFixed(2), supplementTtc: p.supplementFormuleTtc,
+          totalHt: x.totalHt.toFixed(2), totalTva: x.totalTva.toFixed(2), totalTtc: x.totalTtc.toFixed(2),
+        }; }),
+      });
+      await tx.commandeSauce.createMany({
+        data: lf.choixSauc.map((p) => { const x = lf.lignes[li++]; return {
+          commandeId: c.id, commandeFormuleId: cf.id, sauceId: p.id, quantite: lf.input.quantite, nomFige: p.nom,
           prixUnitaireHt: p.prixHt, tauxTva: x.tauxTva.toFixed(2), supplementTtc: p.supplementFormuleTtc,
           totalHt: x.totalHt.toFixed(2), totalTva: x.totalTva.toFixed(2), totalTtc: x.totalTtc.toFixed(2),
         }; }),
@@ -277,12 +323,14 @@ const includeDetails = {
   empanadas: { where: { commandeFormuleId: null }, include: { empanada: true } },
   extras:    { where: { commandeFormuleId: null }, include: { extra: true } },
   boissons:  { where: { commandeFormuleId: null }, include: { boisson: true } },
+  sauces:    { where: { commandeFormuleId: null }, include: { sauce: true} },
   formules: {
     include: {
       formule: true,
       empanadasChoisies: { include: { empanada: true } },
       extrasChoisies: { include: { extra: true } },
       boissonsChoisies: { include: { boisson: true } },
+      saucesChoisies: { include: { sauce: true} },
     },
   },
   remboursements: true,

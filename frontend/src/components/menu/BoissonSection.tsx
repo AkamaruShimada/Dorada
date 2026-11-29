@@ -1,3 +1,5 @@
+//frontend/src/components/menu/BoissonSection.tsx
+
 import type { Boisson } from '../../types/admin.types';
 import { calculerTtc, formatPrix } from '../../utils/pricing';
 import { stockRestant, type Reservations } from '../../utils/stock';

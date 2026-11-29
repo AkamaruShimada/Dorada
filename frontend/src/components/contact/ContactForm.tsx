@@ -68,9 +68,8 @@ function ContactForm() {
         <label htmlFor="contact-sujet" className="mb-1 block text-sm font-medium">Sujet</label>
         <select id="contact-sujet" required value={values.sujet} onChange={handleChange('sujet')} className={inputClass}>
           <option value="" disabled>Choisir un sujet</option>
+          <option value="traiteur">Devis traiteur</option>
           <option value="commande">Question sur une commande</option>
-          <option value="remboursement">Remboursement</option>
-          <option value="allergies">Allergènes / régime alimentaire</option>
           <option value="autre">Autre</option>
         </select>
       </div>

@@ -1,3 +1,5 @@
+//frontend/src/components/menu/ExtraSection.tsx
+
 import type { Extra } from '../../types/admin.types';
 import { calculerTtc, formatPrix } from '../../utils/pricing';
 import { stockRestant, type Reservations } from '../../utils/stock';

@@ -28,10 +28,10 @@ export function templateConfirmationCommande(d: DonneesCommande): string {
             <td style="padding:12px 0;border-bottom:1px solid #eee;color:#333;font-size:14px;">
             ${l.nom}
             ${l.details && l.details.length > 0
-                ? `<div style="margin-top:4px;color:#888;font-size:12px;">
-                    ${l.details.join(' · ')}
-                </div>`
-                : ''}
+              ? `<div style="margin-top:4px;color:#888;font-size:12px;line-height:1.6;">
+                  ${l.details.map((d) => `<div>${d}</div>`).join('')}
+              </div>`
+              : ''}
             </td>
             <td style="padding:12px 0;border-bottom:1px solid #eee;color:#666;font-size:14px;text-align:center;">
             x${l.quantite}
@@ -63,7 +63,7 @@ export function templateConfirmationCommande(d: DonneesCommande): string {
           <tr>
             <td style="background-color:#001311;padding:32px 24px;text-align:center;">
               <h1 style="margin:0;color:#b88531;font-size:26px;font-weight:bold;">${emailInfo.nomBoutique}</h1>
-              <p style="margin:8px 0 0;color:#efe7dc;font-size:14px;">Confirmation de ta commande</p>
+              <p style="margin:8px 0 0;color:#efe7dc;font-size:14px;">Confirmation de commande</p>
             </td>
           </tr>
 
@@ -71,10 +71,10 @@ export function templateConfirmationCommande(d: DonneesCommande): string {
           <tr>
             <td style="padding:32px 24px 16px;">
               <h2 style="margin:0 0 12px;color:#222;font-size:20px;">
-                Merci${d.nom ? ` ${d.nom}` : ''} pour ta commande !
+                Merci${d.nom ? ` ${d.nom}` : ''} pour votre commande !
               </h2>
               <p style="margin:0;color:#555;font-size:15px;line-height:1.6;">
-                Ta commande est bien enregistrée et ton paiement a été accepté. On s'occupe de la préparer.
+                Votre commande est bien enregistrée et votre paiement a été accepté. On s'occupe de la préparer.
               </p>
             </td>
           </tr>

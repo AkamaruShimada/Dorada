@@ -1,6 +1,6 @@
-import type { Empanada, Extra, Boisson, Formule } from './admin.types';
+import type { Empanada, Extra, Boisson, Sauce, Formule } from './admin.types';
 
-export type ProduitKind = 'empanada' | 'extra' | 'boisson';
+export type ProduitKind = 'empanada' | 'extra' | 'boisson' | 'sauce';
 
 // Dérivés des types admin pour éviter les divergences
 export interface ProduitCartItem {
@@ -26,9 +26,11 @@ export interface FormuleCartItem {
   nombreEmpanadas: number;
   nombreExtras: number;
   nombreBoissons: number;
+  nombreSauces: number;
   empanadasChoisies: { id: number; nom: string; supplementFormuleTtc: number }[];
   extrasChoisis: { id: number; nom: string; supplementFormuleTtc: number }[];
   boissonsChoisies: { id: number; nom: string; supplementFormuleTtc: number }[];
+  saucesChoisies: { id: number; nom: string; supplementFormuleTtc: number}[];
   quantite: number;
 }
 
@@ -40,4 +42,4 @@ export const isFormule = (item: CartItem): item is FormuleCartItem =>
 export const isProduit = (item: CartItem): item is ProduitCartItem =>
   item.kind !== 'formule';
 
-export type { Empanada, Extra, Boisson, Formule };
+export type { Empanada, Extra, Boisson, Sauce, Formule };

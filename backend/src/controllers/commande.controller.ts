@@ -23,6 +23,10 @@ const serializeFormule = (f: any) => ({
   boissons: f.boissons?.map((b: any) => ({
     id : b.boisson?.id ?? b.boissonId,
     nom: b.boisson?.nom,
+  })),
+  sauces: f.sauces?.map((b: any) => ({
+    id : b.sauce?.id ?? b.sauceId,
+    nom: b.sauce?.nom,
   }))
 });
 
@@ -47,6 +51,11 @@ const serializeCommande = (commande: any) => ({
     tauxTva: Number(l.tauxTva),
   })),
   boissons: commande.boissons?.map((l: any) => ({
+    ...l,
+    prixUnitaireHt: Number(l.prixUnitaireHt),
+    tauxTva: Number(l.tauxTva),
+  })),
+  sauces: commande.sauces?.map((l: any) => ({
     ...l,
     prixUnitaireHt: Number(l.prixUnitaireHt),
     tauxTva: Number(l.tauxTva),
@@ -86,6 +95,11 @@ const serializeCommandePublique = (commande: any) => {
       quantite: l.quantite,
       prixUnitaireHt: l.prixUnitaireHt,
     })),
+    sauces: c.sauces?.map((l: any) => ({
+      nom: l.sauce?.nom,
+      quantite: l.quantite,
+      prixUnitaireHt: l.prixUnitaireHt,
+    })),
     formules: c.formules?.map((f: any) => ({
       formule: f.formuleId,
       nom: f.nom,
@@ -94,6 +108,7 @@ const serializeCommandePublique = (commande: any) => {
       empanadas: f.empanadas?.map((e: any) => e.nom),
       extras: f.extras?.map((e: any) => e.nom),
       boissons: f.boissons?.map((e: any) => e.nom),
+      sauces: f.sauces?.map((e: any) => e.nom),
     })),
   };
 };

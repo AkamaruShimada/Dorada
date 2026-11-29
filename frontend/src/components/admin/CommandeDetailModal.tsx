@@ -2,6 +2,7 @@
 
 import type { Commande, LigneCommande } from '../../types/admin.types';
 import { formatPrix } from '../../utils/pricing';
+import { regrouperParNom } from '../../utils/regrouper';
 
 interface CommandeDetailModalProps {
   commande: Commande;
@@ -88,6 +89,7 @@ function CommandeDetailModal({
           <Lignes titre="Empanadas" lignes={commande.empanadas} />
           <Lignes titre="Extras" lignes={commande.extras} />
           <Lignes titre="Boissons" lignes={commande.boissons} />
+          <Lignes titre="Sauces" lignes={commande.sauces} />
 
           {commande.formules.map((f) => (
             <div key={f.id} className="rounded-lg border border-primary/10 p-3">
@@ -97,14 +99,15 @@ function CommandeDetailModal({
               </div>
               <ul className="mt-2 space-y-1 pl-3 text-sm opacity-80">
                 {[
-                  ...(f.empanadasChoisies ?? []),
-                  ...(f.extrasChoisies ?? []),
-                  ...(f.boissonsChoisies ?? [])
+                  ...regrouperParNom(f.empanadasChoisies ?? []),
+                  ...regrouperParNom(f.extrasChoisies ?? []),
+                  ...regrouperParNom(f.boissonsChoisies ?? []),
+                  ...regrouperParNom(f.saucesChoisies ?? []),
                 ].map((l) => (
-                  <li key={`${l.empanada ? 'emp' : l.extra ? 'ext' : 'bois'}-${l.id}`}>
+                  <li key={`${l.empanada ? 'emp' : l.extra ? 'ext' : l.boisson ? 'bois' : 'sauces'}-${l.id}`}>
                     <div className="flex justify-between gap-4 text-sm">
-                      <span>{l.quantite} × {l.nomFige} {l.supplementTtc ? `(+${formatPrix(l.supplementTtc)} TTC)` : ''}</span>
-                      <span className="tabular-nums">{formatPrix(l.totalTtc - (l.supplementTtc || 0) * l.quantite)} TTC</span>
+                      <span>{l.quantite} × {l.nomFige} {l.supplementTtc ? `(+${formatPrix(l.supplementTtc * l.quantite)} TTC)` : ''}</span>
+                      <span className="tabular-nums">{formatPrix((l.totalTtc - (l.supplementTtc || 0) * l.quantite) * l.quantite)} TTC</span>
                     </div>
                   </li>
                 ))}

@@ -2,6 +2,8 @@
 
 export type TypeEmpanada = 'SALEE' | 'SUCREE' | 'VEGETARIEN';
 
+export type TypeFormule = 'BOX' | 'FORMULE';
+
 export interface Empanada {
   id: number;
   nom: string;
@@ -34,7 +36,6 @@ export interface Extra {
 
 export type ExtraPayload = Omit<Extra, 'id'>;
 
-
 export interface Boisson {
   id: number;
   nom: string;
@@ -50,17 +51,34 @@ export interface Boisson {
 
 export type BoissonPayload = Omit<Boisson, 'id'>;
 
+export interface Sauce {
+  id: number;
+  nom: string;
+  description: string;
+  prixHt: number;
+  tauxTva: number;
+  supplementFormuleTtc: number;
+  sansGluten: boolean;
+  stock: number;
+  actif: boolean;
+  image_url: string;
+}
+
+export type SaucePayload = Omit<Sauce, 'id'>;
+
 
 export interface Formule {
   id: number;
   nom: string;
   description: string;
+  type: TypeFormule;
   prixTtc: number;
   image_url: string | null;
   actif: boolean;
   nombreEmpanadas: number;
   nombreExtras: number;
   nombreBoissons: number;
+  nombreSauces: number;
 }
 
 export type FormulePayload = Omit<Formule, 'id'>;
@@ -97,6 +115,7 @@ export type StatutRemboursement = 'EN_COURS' | 'REUSSI' | 'ECHOUE';
     empanada?: { nom: string };
     extra?: { nom: string };
     boisson?: { nom: string};
+    sauce?: { nom: string};
     supplementTtc: number; // supplément TTC si c'est un composant de formule
  }
 
@@ -108,6 +127,7 @@ export type StatutRemboursement = 'EN_COURS' | 'REUSSI' | 'ECHOUE';
     empanadasChoisies: LigneCommande[];
     extrasChoisies: LigneCommande[];
     boissonsChoisies: LigneCommande[];
+    saucesChoisies: LigneCommande[];
   }
 
 export interface Remboursement {
@@ -141,6 +161,7 @@ export interface Commande {
   empanadas: LigneCommande[];
   extras: LigneCommande[];
   boissons: LigneCommande[];
+  sauces: LigneCommande[];
   formules: CommandeFormule[];
   remboursements: Remboursement[];
 }
