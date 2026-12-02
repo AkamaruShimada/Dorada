@@ -69,12 +69,14 @@ function toFormuleCartItem({ formule, empanadas, extras, boissons, sauces }: For
 
 function MenuPage() {
   const { catalogue, isLoading, error, reload } = useMenu();
-  const { items, addItem, addFormule } = useCart();
+  const { items, addItem, addFormule, setQuantite } = useCart();
   const navigate = useNavigate();
   const [upsellOuvert, setUpsellOuvert] = useState(false);
 
   useCleanCart(catalogue);
   
+  const retirerProduit = (kind: string, id: number, quantiteActuelle: number) =>
+    setQuantite(`${kind}-${id}`, quantiteActuelle - 1);
 
   const reservations = useMemo(() => reservationsPanier(items), [items]);
 
@@ -129,6 +131,7 @@ function MenuPage() {
             reservations={reservations}
             quantiteDansPanier={(id) => quantiteDans('empanada', id)}
             onAdd={(p) => addItem(toCartItem('empanada', p))}
+            onRemove={(e) => retirerProduit('empanada', e.id, quantiteDans('empanada', e.id))}
           />
 
           <SauceSection
@@ -136,6 +139,7 @@ function MenuPage() {
             reservations={reservations}
             quantiteDansPanier={(id) => quantiteDans('sauce', id)}
             onAdd={(p) => addItem(toCartItem('sauce', p))}
+            onRemove={(s) => retirerProduit('sauce', s.id, quantiteDans('sauce', s.id))}
           />
 
           <FormuleSection
@@ -176,6 +180,7 @@ function MenuPage() {
                 reservations={reservations}
                 quantiteDansPanier={(id) => quantiteDans('extra', id)}
                 onAdd={(p) => addItem(toCartItem('extra', p))}
+                onRemove={(e) => retirerProduit('extra', e.id, quantiteDans('extra', e.id))}
                 />
             </div>
             
@@ -185,6 +190,7 @@ function MenuPage() {
                 reservations={reservations}
                 quantiteDansPanier={(id) => quantiteDans('boisson', id)}
                 onAdd={(p) => addItem(toCartItem('boisson', p))}
+                onRemove={(b) => retirerProduit('boisson', b.id, quantiteDans('boisson', b.id))}
               />
             </div>
           </div>

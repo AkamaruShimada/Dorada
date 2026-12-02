@@ -16,6 +16,7 @@ type Props = {
   reservations: Reservations;
   quantiteDansPanier: (id: number) => number;
   onAdd: (empanada: Empanada) => void;
+  onRemove: (empanada: Empanada) => void;
 };
 
 function EmpanadaSection({
@@ -23,6 +24,7 @@ function EmpanadaSection({
   reservations,
   quantiteDansPanier,
   onAdd,
+  onRemove,
 }: Props) {
 
   const types: TypeEmpanada[] = ['SALEE', 'SUCREE', 'VEGETARIEN'];
@@ -52,6 +54,7 @@ function EmpanadaSection({
                 restant={stockRestant(empanada, 'empanadas', reservations)} 
                 quantiteDansPanier={quantiteDansPanier(empanada.id)} 
                 onAdd={onAdd} 
+                onRemove={onRemove}
               />
             )}
           </div>

@@ -134,7 +134,7 @@ export const createCommande = async (req: Request, res: Response) => {
       return res.status(400).json({ message: error.message });
     }
 
-    res.status(500).json({ message: 'Erreur serveur' });
+    res.status(500).json({ message: 'Erreur serveur :' + error });
   }
 };
 

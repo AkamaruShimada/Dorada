@@ -9,9 +9,10 @@ type EmpanadaCardProps = {
     restant: number; 
     quantiteDansPanier: number; 
     onAdd: (empanada: Empanada) => void 
+    onRemove: (empanada: Empanada) => void
 };
 
-export default function EmpanadaCard({ empanada, prixTtc, restant, quantiteDansPanier, onAdd }: EmpanadaCardProps) {
+export default function EmpanadaCard({ empanada, prixTtc, restant, quantiteDansPanier, onAdd, onRemove }: EmpanadaCardProps) {
   const indisponible = !empanada.actif || restant <= 0;
 
   return (
@@ -39,6 +40,17 @@ export default function EmpanadaCard({ empanada, prixTtc, restant, quantiteDansP
                 Sans gluten
             </span>}
         </div>
+        
+        {quantiteDansPanier > 0 && (
+            <button
+                type="button"
+                onClick={() => onRemove(empanada)}
+                aria-label={`Retirer ${empanada.nom} du panier`}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/30 text-primary/70 transition hover:bg-primary hover:text-cream md:absolute md:left-2 md:top-3 md:h-8 md:w-8 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
+            >
+                <span aria-hidden>−</span>
+            </button>
+        )}
 
         <span className="shrink-0 font-semibold tabular-nums">{formatPrix(prixTtc)}</span>
         <button 

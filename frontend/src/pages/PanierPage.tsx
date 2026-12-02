@@ -41,7 +41,7 @@ const prixUnitaireTtc = (item: CartItem): number =>
   item.kind === 'formule' ? item.prixTtc : calculerTtc(item.prixHt, item.tauxTva);
 
 function PanierPage() {
-  const { items, setQuantite, remove } = useCart();
+  const { items, setQuantite, remove, clear } = useCart();
 
   const [clientNom, setClientNom] = useState('');
   const [clientEmail, setClientEmail] = useState('');
@@ -212,10 +212,23 @@ function PanierPage() {
     <div className="min-h-screen bg-surface p-4 text-primary sm:p-6">
       <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_420px]">
         <section aria-labelledby="panier-title">
-          <h1 id="panier-title" className="mb-4 text-2xl font-bold">
-            Mon panier
-          </h1>
+          <div className="flex flex-wrap items-center justify-between gap-3">
 
+            <h1 id="panier-title" className="mb-4 text-2xl font-bold">
+              Mon panier
+            </h1>
+
+            {items.length > 0 && (
+              <button
+              type="button"
+              onClick={() => {clear()}}
+                className="text-sm font-semibold text-primary/60 underline underline-offset-4 transition hover:text-red-700"
+              >
+                Vider le panier
+              </button>
+            )}
+          
+          </div>
           <ul className="divide-y divide-primary/10 rounded-xl border border-primary/10 shadow-sm">
             {items.map((item) => {
               const ligneId = getLigneId(item);
