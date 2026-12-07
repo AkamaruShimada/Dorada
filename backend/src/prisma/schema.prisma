@@ -380,3 +380,18 @@ model Remboursement {
   @@index([commandeId])
   @@map("remboursements")
 }
+
+
+model Annonce {
+  id         Int       @id @default(autoincrement())
+  actif      Boolean   @default(false)
+  titre      String
+  message    String
+  dateDebut  DateTime?
+  dateFin    DateTime?
+  lienLabel  String?
+  lienHref   String?
+  modifieLe  DateTime  @updatedAt
+
+  @@map("annonces")
+}

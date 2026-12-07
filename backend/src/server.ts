@@ -14,6 +14,7 @@ import codePromoRoutes from './routes/codePromo.routes'
 import rapportRoutes from './routes/rapport.routes';
 import contactRoutes from './routes/contact.routes'
 import newsletterRoutes from './routes/newsletter.routes'
+import annonceRoutes from './routes/annonce.routes'
 
 import cookieParser from 'cookie-parser';
 import { stripeWebhookHandler } from './controllers/stripe.controller';
@@ -60,6 +61,8 @@ app.use('/api/rapports', rapportRoutes);
 app.use('/api/contact', contactRoutes)
 
 app.use('/api/newsletter', newsletterRoutes);
+
+app.use('/api/annonces', annonceRoutes);
 
 // Utilise l'authentification et la gestion des utilisateurs
 app.use('/api/auth', authRoutes);

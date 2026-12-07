@@ -6,7 +6,13 @@ import { verifierCodePromo } from '../services/codePromo.service';
 import type { ModeRecuperation } from '../types/admin.types';
 import type { CartItem } from '../types/cart.types';
 import { calculerTtc, totalLigne, totalPanierTtc, formatPrix } from '../utils/pricing';
-import { DELAI_MINIMUM_MINUTES, LIVRAISON_MINIMUM_TTC } from '../utils/commande.config';
+import { 
+  DELAI_MINIMUM_MINUTES, 
+  LIVRAISON_MINIMUM_TTC,
+  ZONES_LIVRAISON,
+  estCodePostalLivre,
+  composerAdresseLivraison,
+} from '../utils/commande.config';
 import {
   getCreneauxPourJour,
   getJoursDisponibles,
@@ -48,6 +54,7 @@ function PanierPage() {
   const [clientTelephone, setClientTelephone] = useState('');
   const [mode, setMode] = useState<ModeRecuperation>('RETRAIT');
   const [adresse, setAdresse] = useState('');
+  const [codePostal, setCodePostal] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
@@ -133,6 +140,13 @@ function PanierPage() {
       return;
     }
 
+    if (mode === 'LIVRAISON' && !estCodePostalLivre(codePostal)) {
+      setError(
+        'Nous ne livrons pas ce code postal. Zones desservies : La Garde, La Valette, Toulon Est, La Farlède, Solliès-Pont et Solliès-Ville.',
+      );
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       setError(null);
@@ -142,7 +156,8 @@ function PanierPage() {
         clientEmail,
         clientTelephone,
         modeRecuperation: mode,
-        adresseLivraison: mode === 'LIVRAISON' ? adresse : undefined,
+        adresseLivraison:
+          mode === 'LIVRAISON' ? composerAdresseLivraison(adresse, codePostal) : undefined,
         dateSouhaitee: new Date(creneauChoisi).toISOString(),
         codePromo: promoAppliquee?.code,
 
@@ -458,7 +473,30 @@ function PanierPage() {
             <div>
               <label htmlFor="client-adresse" className="mb-1.5 block text-sm font-semibold">Adresse de livraison</label>
               <textarea id="client-adresse" value={adresse} onChange={(e) => setAdresse(e.target.value)} required rows={2} className={inputClass} />
+              <label htmlFor="client-cp" className="mb-1.5 block text-sm font-semibold">
+                Code postal
+              </label>
+              <input
+                id="client-cp"
+                value={codePostal}
+                onChange={(e) => setCodePostal(e.target.value.replace(/\D/g, '').slice(0, 5))}
+                required
+                inputMode="numeric"
+                autoComplete="postal-code"
+                maxLength={5}
+                aria-invalid={codePostal.length === 5 && !estCodePostalLivre(codePostal)}
+                className={inputClass}
+              />
+              {codePostal.length === 5 && !estCodePostalLivre(codePostal) && (
+                <p role="alert" className="mt-1 text-xs text-red-600">
+                  Nous ne livrons pas ce code postal.
+                </p>
+              )}
+              <p className="mt-1 text-xs opacity-70">
+                Zones livrées : {Object.values(ZONES_LIVRAISON).join(' · ')}.
+              </p>
             </div>
+            
           )}
 
           <div>

@@ -195,7 +195,7 @@ export const createCommandeAndSession = async (data: CreateCommandeInput) => {
 
   // Dans le service de création de commande, une fois le total TTC calculé
   // (après application du code promo)
-  const LIVRAISON_MINIMUM_TTC = 60;
+  const LIVRAISON_MINIMUM_TTC = 50;
 
   if (data.modeRecuperation === 'LIVRAISON' && totalTtcFinal < LIVRAISON_MINIMUM_TTC) {
     throw new CommandeError(

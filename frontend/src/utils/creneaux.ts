@@ -5,6 +5,7 @@ import {
   PAS_CRENEAU_MINUTES,
   JOURS_RESERVABLES,
   HORAIRES,
+  JOURS_BLOQUES_MANUELS,
 } from './commande.config';
 
 function toMinutes(hhmm: string): number {
@@ -42,12 +43,13 @@ export function getCreneauxPourJour(dateKey: string, now: Date = new Date()): Da
 // Liste des jours proposés (ceux qui ont au moins un créneau libre)
 export function getJoursDisponibles(now: Date = new Date()): { key: string; label: string }[] {
   const jours: { key: string; label: string }[] = [];
-
+  
   for (let i = 0; i < JOURS_RESERVABLES; i++) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
     const key = toDateKey(d);
     if (getCreneauxPourJour(key, now).length === 0) continue; // fermé ou trop tard
-
+    if (JOURS_BLOQUES_MANUELS.includes(key)) continue;
+    
     jours.push({
       key,
       label: d.toLocaleDateString('fr-FR', {

@@ -3,6 +3,7 @@
 import { z } from 'zod';
 
 import { estCreneauValide } from '../utils/horaires';
+import { estCodePostalLivre, extraireCodePostal } from '../config/commande.config';
 
 const quantite = z.number().int().min(1).max(100);
 
@@ -41,13 +42,22 @@ export const createCommandeSchema = z
     ).default([])
   })
   .refine(
-    (d) => d.empanadas.length + d.extras.length + d.boissons.length + d.formules.length > 0,
+    (d) => d.empanadas.length + d.extras.length + d.boissons.length + d.formules.length + d.sauces.length > 0,
     { message: 'La commande est vide' },
   )
   .refine((d) => d.modeRecuperation !== 'LIVRAISON' || !!d.adresseLivraison, {
     message: 'Adresse requise pour la livraison',
     path: ['adresseLivraison'],
-  });
+  })
+  .refine((data) => {
+    if (data.modeRecuperation !== 'LIVRAISON') return true;
+    const cp = data.adresseLivraison ? extraireCodePostal(data.adresseLivraison) : null;
+    return cp !== null && estCodePostalLivre(cp);
+  },
+  {
+    path: ['adresseLivraison'],
+    message: 'Livraison impossible : code postal hors zone de livraison.',
+  })
 
 export type CreateCommandeInput = z.infer<typeof createCommandeSchema>;
 

@@ -28,6 +28,7 @@ import AdminFormules from './pages/admin/AdminFormules';
 import AdminCommandes from './pages/admin/AdminCommandes';
 import AdminCodesPromo from './pages/admin/AdminCodePromo.tsx';
 import AdminSauces from './pages/admin/AdminSauces.tsx';
+import AdminAnnonce from './pages/admin/AdminAnnonce.tsx';
 
 function App() {
   return (
@@ -67,6 +68,7 @@ function App() {
           <Route path="formules" element={<AdminFormules />} />
           <Route path="commandes" element={<AdminCommandes />} />
           <Route path="codes-promo" element={<AdminCodesPromo />} />
+          <Route path="annonce" element={<AdminAnnonce />} />
         </Route>
       </Routes>
     </BrowserRouter>

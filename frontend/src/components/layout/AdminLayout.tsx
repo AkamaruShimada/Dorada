@@ -35,6 +35,7 @@ function AdminLayout() {
                 <NavLink to="/admin/formules">Formules</NavLink>
                 <NavLink to="/admin/commandes">Commandes</NavLink>
                 <NavLink to="/admin/codes-promo">Codes Promo</NavLink>
+                <NavLink to="/admin/annonce">Annonce</NavLink>
             </nav>
 
             {/* Bouton Commander (desktop) */}
@@ -69,6 +70,7 @@ function AdminLayout() {
                 <NavLink to="/admin/formules">Formules</NavLink>
                 <NavLink to="/admin/commandes">Commandes</NavLink>
                 <NavLink to="/admin/codes-promo">Codes Promo</NavLink>
+                <NavLink to="/admin/annonce">Annonce</NavLink>
             <button
                 onClick={logout}
                 className="bg-secondary text-primary font-semibold px-5 py-2 rounded-md text-center"

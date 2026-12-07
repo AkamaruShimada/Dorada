@@ -3,6 +3,7 @@
 import Header from "../components/layout/Header"
 import Footer from "../components/layout/Footer"
 import Hero from "../components/sections/Hero"
+import AnnonceBanner from "../components/sections/AnnonceBanner"
 import HistoireSection from "../components/sections/HistoireSection"
 import SliderEmpanada from "../components/sections/SliderEmpanada"
 import LivraisonBanner from "../components/sections/LivraisonBanner"
@@ -26,7 +27,7 @@ function HomePage() {
         ctaPrincipal={{ label: 'Commander', href: '/menu' }}
         ctaSecondaire={{ label: 'Découvrir', href: '#histoire' }}
       />
-
+      <AnnonceBanner/>
       <HistoireSection
         id="histoire"
         imageUrl="https://res.cloudinary.com/b9qac4kt/image/upload/v1794153803/History_Section.png"
