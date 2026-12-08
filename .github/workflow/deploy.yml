@@ -3,14 +3,22 @@ name: Deploy Dorada
 on:
   push:
     branches: [main]
+  workflow_dispatch:   # permet de relancer à la main depuis l'onglet Actions
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # 1. Clone du repo
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
@@ -18,14 +26,14 @@ jobs:
             frontend/package-lock.json
             backend/package-lock.json
 
-      # ---------- FRONTEND ----------
+      # 2. Build frontend
       - name: Build frontend
         working-directory: frontend
         run: |
           npm ci
           npm run build
 
-      # ---------- BACKEND ----------
+      # 3. Build backend
       - name: Build backend
         working-directory: backend
         run: |
@@ -33,28 +41,37 @@ jobs:
           npx prisma generate --schema src/prisma/schema.prisma
           npm run build
 
-      # ---------- SSH ----------
+      # 4. Préparer un dossier "paquet" ne contenant que le nécessaire
+      - name: Prepare backend package
+        run: |
+          mkdir -p package/backend
+          cp -r backend/dist package/backend/
+          cp -r backend/src/prisma package/backend/src/prisma 2>/dev/null || \
+            (mkdir -p package/backend/src && cp -r backend/src/prisma package/backend/src/)
+          cp backend/prisma.config.ts backend/package.json backend/package-lock.json package/backend/
+
+      # 5. Configurer SSH
       - name: Setup SSH
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+          ssh-keyscan -p ${{ secrets.SSH_PORT }} -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Upload frontend
-        run: |
-          rsync -az --delete frontend/dist/ \
-            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.FRONT_PATH }}/
-
+      # 6. Envoyer le backend (sans .env, sans sources)
       - name: Upload backend
         run: |
           rsync -az --delete \
-            backend/dist backend/src/prisma backend/package.json backend/package-lock.json backend/prisma.config.ts \
+            -e "ssh -p ${{ secrets.SSH_PORT }}" \
+            --exclude='.env' \
+            --exclude='node_modules' \
+            package/backend/ \
             ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.API_PATH }}/
 
+      # 7. Installer deps prod, migrer la base, redémarrer
       - name: Install, migrate, restart
         run: |
-          ssh ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} '
+          ssh -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} '
             source ~/nodevenv/dorada-api/22/bin/activate &&
             cd ${{ secrets.API_PATH }} &&
             npm ci &&
@@ -62,3 +79,17 @@ jobs:
             npx prisma migrate deploy --schema src/prisma/schema.prisma &&
             mkdir -p tmp && touch tmp/restart.txt
           '
+
+      # 8. Déployer le front (dist uniquement)
+      - name: Upload frontend
+        run: |
+          rsync -az --delete \
+            -e "ssh -p ${{ secrets.SSH_PORT }}" \
+            frontend/dist/ \
+            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.FRONT_PATH }}/
+
+      # 9. Vérifier que l'API répond
+      - name: Healthcheck
+        run: |
+          sleep 5
+          curl -fsS https://api.lesfarcis.com/api/health || echo "⚠️ healthcheck à vérifier"
